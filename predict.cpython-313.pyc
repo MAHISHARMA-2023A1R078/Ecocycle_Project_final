@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EcoCycle AI | Smart Marketplace</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Space Grotesk', 'sans-serif'] },
+                    colors: {
+                        dark: '#0B1120',
+                        darker: '#060913',
+                        neon: '#00ff88',
+                        blueglow: '#00d2ff',
+                        glass: 'rgba(255, 255, 255, 0.05)',
+                        glassborder: 'rgba(255, 255, 255, 0.1)'
+                    },
+                    animation: {
+                        'blob': 'blob 7s infinite',
+                        'scanline': 'scanline 2s linear infinite'
+                    },
+                    keyframes: {
+                        blob: {
+                            '0%': { transform: 'translate(0px, 0px) scale(1)' },
+                            '33%': { transform: 'translate(30px, -50px) scale(1.1)' },
+                            '66%': { transform: 'translate(-20px, 20px) scale(0.9)' },
+                            '100%': { transform: 'translate(0px, 0px) scale(1)' }
+                        },
+                        scanline: {
+                            '0%': { top: '0%' },
+                            '100%': { top: '100%' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { background-color: #060913; color: white; overflow-x: hidden; }
+        .glass-panel { background: rgba(11, 17, 32, 0.7); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid rgba(255, 255, 255, 0.08); box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1); }
+        .neon-text { text-shadow: 0 0 10px rgba(0, 255, 136, 0.5); }
+        .gradient-text { background: linear-gradient(to right, #00d2ff, #00ff88); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .hover-glow:hover { box-shadow: 0 0 25px rgba(0, 255, 136, 0.2); border-color: rgba(0, 255, 136, 0.4); }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #060913; }
+        ::-webkit-scrollbar-thumb { background: rgba(0, 255, 136, 0.3); border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(0, 255, 136, 0.6); }
+    </style>
+</head>
+<body class="antialiased">
+
+    <div class="fixed top-0 left-0 w-full h-full overflow-hidden -z-10 pointer-events-none">
+        <div class="absolute top-[-10%] left-[-10%] w-96 h-96 bg-neon/20 rounded-full mix-blend-screen filter blur-[100px] animate-blob"></div>
+        <div class="absolute top-[20%] right-[-10%] w-96 h-96 bg-blueglow/20 rounded-full mix-blend-screen filter blur-[100px] animate-blob" style="animation-delay: 2s;"></div>
+        <div class="absolute bottom-[-20%] left-[20%] w-[500px] h-[500px] bg-teal-500/10 rounded-full mix-blend-screen filter blur-[120px] animate-blob" style="animation-delay: 4s;"></div>
+        <div class="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0MCIgaGVpZ2h0PSI0MCI+PHBhdGggZD0iTTAgMGg0MHY0MEgwaiIgZmlsbD0ibm9uZSIvPjxwYXRoIGQ9Ik0wIDB2NDBIMHYtNDB6TTAgMGg0MHYxSDB6IiBmaWxsPSJyZ2JhKDI1NSwyNTUsMjU1LDAuMDMpIi8+PC9zdmc+')] opacity-50"></div>
+    </div>
+
+    <div id="authGate" class="fixed inset-0 z-[100] flex items-center justify-center bg-darker/90 backdrop-blur-md transition-opacity duration-500">
+        <div class="glass-panel p-10 rounded-2xl w-full max-w-md mx-4 relative overflow-hidden group">
+            <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-blueglow to-neon"></div>
+            <div class="text-center mb-8">
+                <i class="ph-fill ph-planet text-5xl text-neon mb-3 drop-shadow-[0_0_15px_rgba(0,255,136,0.5)]"></i>
+                <h2 class="text-3xl font-bold text-white mb-2">Welcome to <span class="gradient-text">EcoCycle</span></h2>
+                <p class="text-gray-400 text-sm">Sign in to access the AI marketplace.</p>
+            </div>
+            <form id="loginForm" class="space-y-5">
+                <div>
+                    <label class="block text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">Email</label>
+                    <div class="relative">
+                        <i class="ph-bold ph-envelope absolute left-4 top-1/2 -translate-y-1/2 text-gray-500"></i>
+                        <input type="email" placeholder="eco@warrior.com" class="w-full bg-dark border border-glassborder rounded-xl py-3 pl-12 pr-4 text-white focus:outline-none focus:border-neon focus:ring-1 focus:ring-neon transition-all">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">Password</label>
+                    <div class="relative">
+                        <i class="ph-bold ph-lock-key absolute left-4 top-1/2 -translate-y-1/2 text-gray-500"></i>
+                        <input type="password" placeholder="••••••••" class="w-full bg-dark border border-glassborder rounded-xl py-3 pl-12 pr-4 text-white focus:outline-none focus:border-neon focus:ring-1 focus:ring-neon transition-all">
+                    </div>
+                </div>
+                <button type="button" onclick="login()" class="w-full bg-gradient-to-r from-blue-600 to-teal-500 hover:from-blue-500 hover:to-teal-400 text-white font-bold py-3.5 rounded-xl shadow-[0_0_20px_rgba(0,210,255,0.3)] hover:shadow-[0_0_30px_rgba(0,255,136,0.5)] transition-all duration-300 mt-4 flex items-center justify-center gap-2">
+                    Enter Platform <i class="ph-bold ph-arrow-right"></i>
+                </button>
+            </form>
+            <p class="text-center text-gray-500 text-sm mt-6">New to EcoCycle? <a href="#" class="text-neon hover:text-white transition-colors">Register here</a></p>
+        </div>
+    </div>
+
+    <div id="mainApp" class="hidden opacity-0 transition-opacity duration-1000">
+
+        <nav class="fixed w-full z-50 glass-panel border-b-0 border-white/5 transition-all duration-300">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex justify-between items-center h-20">
+                    <a href="#" class="flex items-center gap-2 group">
+                        <i class="ph-fill ph-planet text-3xl text-neon group-hover:rotate-90 transition-transform duration-500"></i>
+                        <span class="font-bold text-2xl tracking-tight text-white">EcoCycle <span class="text-xs align-top text-neon bg-neon/10 px-2 py-0.5 rounded-full border border-neon/20 ml-1">AI</span></span>
+                    </a>
+                    <div class="hidden md:flex items-center gap-8 text-sm font-medium text-gray-300">
+                        <a href="#home" class="hover:text-neon transition-colors">Home</a>
+                        <a href="#features" class="hover:text-neon transition-colors">Features</a>
+                        <a href="#how-it-works" class="hover:text-neon transition-colors">How It Works</a>
+                    </div>
+                    <div class="hidden md:flex items-center gap-4">
+                        <a href="#" onclick="logout()" class="text-gray-400 hover:text-white text-sm font-semibold transition-colors">Sign Out</a>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <section id="home" class="pt-32 pb-20 lg:pt-40 lg:pb-28 min-h-screen flex items-center relative z-10">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+                <div class="grid lg:grid-cols-12 gap-12 items-center">
+                    
+                    <div class="lg:col-span-7 text-center lg:text-left">
+                        <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-neon/10 border border-neon/20 text-neon font-semibold text-xs mb-6 uppercase tracking-widest backdrop-blur-sm">
+                            <span class="w-2 h-2 rounded-full bg-neon animate-pulse"></span> Platform v2.0 Live
+                        </div>
+                        <h1 class="text-5xl lg:text-7xl font-bold leading-[1.1] mb-6">
+                            Turn Waste into <br><span class="gradient-text neon-text">Value with AI</span>
+                        </h1>
+                        <p class="text-lg text-gray-400 mb-8 max-w-xl mx-auto lg:mx-0 leading-relaxed">
+                            The futuristic recycling marketplace. Upload a photo of your waste, let our neural network price it, and instantly connect with buyers or local recycling centers.
+                        </p>
+                        
+                        <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4">
+                            <button onclick="document.getElementById('fileInput').click()" class="w-full sm:w-auto bg-neon hover:bg-[#00e67a] text-dark px-8 py-4 rounded-xl font-bold text-lg transition-all shadow-[0_0_20px_rgba(0,255,136,0.3)] hover:-translate-y-1 flex items-center justify-center gap-2">
+                                <i class="ph-bold ph-scan"></i> Start Scanning
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-5 relative z-20">
+                        <div class="glass-panel rounded-3xl p-6 border border-white/10 shadow-2xl relative overflow-hidden group">
+                            <div class="absolute top-0 left-0 w-8 h-8 border-t-2 border-l-2 border-neon rounded-tl-xl opacity-50 group-hover:opacity-100 transition-opacity m-2"></div>
+                            <div class="absolute top-0 right-0 w-8 h-8 border-t-2 border-r-2 border-neon rounded-tr-xl opacity-50 group-hover:opacity-100 transition-opacity m-2"></div>
+                            <div class="absolute bottom-0 left-0 w-8 h-8 border-b-2 border-l-2 border-neon rounded-bl-xl opacity-50 group-hover:opacity-100 transition-opacity m-2"></div>
+                            <div class="absolute bottom-0 right-0 w-8 h-8 border-b-2 border-r-2 border-neon rounded-br-xl opacity-50 group-hover:opacity-100 transition-opacity m-2"></div>
+
+                            <div class="flex items-center justify-between mb-4 border-b border-white/10 pb-4">
+                                <h3 class="font-bold text-lg flex items-center gap-2"><i class="ph-fill ph-cpu text-blueglow"></i> Neural Scanner</h3>
+                                <span class="text-xs bg-dark/50 px-2 py-1 rounded text-gray-400 font-mono">STATUS: <span class="text-neon" id="scannerStatus">AWAITING IMAGE</span></span>
+                            </div>
+
+                            <div id="dropZone" class="h-64 bg-dark/50 border-2 border-dashed border-white/20 rounded-2xl flex flex-col items-center justify-center cursor-pointer hover:border-neon hover:bg-neon/5 transition-all relative overflow-hidden group/drop">
+                                <input type="file" id="fileInput" class="hidden" accept="image/*">
+                                
+                                <div id="uploadPlaceholder" class="text-center z-10">
+                                    <div class="w-16 h-16 rounded-full bg-white/5 flex items-center justify-center mx-auto mb-3 group-hover/drop:scale-110 transition-transform">
+                                        <i class="ph-bold ph-cloud-arrow-up text-3xl text-gray-400 group-hover/drop:text-neon"></i>
+                                    </div>
+                                    <p class="font-bold text-gray-300">Drop waste image here</p>
+                                    <p class="text-xs text-gray-500 mt-1">or click to browse</p>
+                                </div>
+
+                                <img id="imagePreview" class="hidden absolute inset-0 w-full h-full object-cover opacity-60 mix-blend-luminosity">
+                                <div id="scanOverlay" class="hidden absolute inset-0 bg-blueglow/20 z-20">
+                                    <div class="w-full h-1 bg-neon shadow-[0_0_15px_#00ff88] absolute animate-scanline"></div>
+                                </div>
+                            </div>
+
+                            <div id="scanResults" class="hidden mt-4 pt-4 border-t border-white/10 animate-[fadeInUp_0.5s_ease-out]">
+                                <div class="bg-dark/80 rounded-xl p-4 border border-neon/30 relative overflow-hidden">
+                                    <div class="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyMCIgaGVpZ2h0PSIyMCI+PHBhdGggZD0iTTAgMGgyMHYyMEgwaiIgZmlsbD0ibm9uZSIvPjxwYXRoIGQ9Ik0wIDB2MjBIMHYtMjB6TTAgMGgyMHYxSDB6IiBmaWxsPSJyZ2JhKDAsMjU1LDEzNiwwLjA1KSIvPjwvc3ZnPg==')] opacity-50 z-0"></div>
+                                    
+                                    <div class="relative z-10 flex justify-between items-start mb-3">
+                                        <div>
+                                            <p class="text-xs text-gray-400 font-mono tracking-wider mb-1">AI CATEGORY</p>
+                                            <h4 id="resItem" class="text-2xl font-bold text-white">Loading...</h4>
+                                        </div>
+                                        <div class="text-right">
+                                            <p class="text-xs text-gray-400 font-mono tracking-wider mb-1">CONFIDENCE</p>
+                                            <p id="resConf" class="text-neon font-bold">--%</p>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="grid grid-cols-2 gap-3 mt-4">
+                                        <div class="bg-white/5 rounded-lg p-3 border border-white/5">
+                                            <i class="ph-fill ph-tag text-blueglow mb-1 text-lg"></i>
+                                            <p class="text-[10px] text-gray-400 font-mono">EST VALUE</p>
+                                            <p id="resValue" class="font-bold text-white">--</p>
+                                        </div>
+                                        <div class="bg-white/5 rounded-lg p-3 border border-white/5">
+                                            <i class="ph-fill ph-recycle text-neon mb-1 text-lg"></i>
+                                            <p class="text-[10px] text-gray-400 font-mono">ACTION</p>
+                                            <p id="resAction" class="font-bold text-white">--</p>
+                                        </div>
+                                    </div>
+
+                                    <button class="w-full mt-4 bg-white/10 hover:bg-neon hover:text-dark border border-white/20 hover:border-neon text-white font-bold py-2 rounded-lg transition-all text-sm">
+                                        List on Marketplace
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="features" class="py-24 relative z-10 border-t border-white/5 bg-darker/50">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center max-w-2xl mx-auto mb-16">
+                    <h2 class="text-blueglow font-bold tracking-widest uppercase text-sm mb-3 font-mono">Platform Capabilities</h2>
+                    <h3 class="text-3xl md:text-4xl font-bold text-white mb-4">Intelligence built for sustainability.</h3>
+                </div>
+
+                <div class="grid md:grid-cols-3 gap-8">
+                    <div class="glass-panel p-8 rounded-2xl hover-glow transition-all duration-300 group">
+                        <div class="w-14 h-14 bg-blueglow/10 rounded-xl flex items-center justify-center mb-6 border border-blueglow/30 group-hover:bg-blueglow group-hover:text-dark text-blueglow transition-all">
+                            <i class="ph-fill ph-brain text-3xl"></i>
+                        </div>
+                        <h4 class="text-xl font-bold text-white mb-3">AI Waste Detection</h4>
+                        <p class="text-gray-400 text-sm leading-relaxed">Our custom neural network instantly identifies materials with over 95% accuracy using just your camera.</p>
+                    </div>
+
+                    <div class="glass-panel p-8 rounded-2xl hover-glow transition-all duration-300 group">
+                        <div class="w-14 h-14 bg-neon/10 rounded-xl flex items-center justify-center mb-6 border border-neon/30 group-hover:bg-neon group-hover:text-dark text-neon transition-all">
+                            <i class="ph-fill ph-currency-circle-dollar text-3xl"></i>
+                        </div>
+                        <h4 class="text-xl font-bold text-white mb-3">Smart Pricing Engine</h4>
+                        <p class="text-gray-400 text-sm leading-relaxed">Get real-time market valuations for scrap metal, e-waste, and plastics by pulling live data from global commodities markets.</p>
+                    </div>
+
+                    <div class="glass-panel p-8 rounded-2xl hover-glow transition-all duration-300 group">
+                        <div class="w-14 h-14 bg-purple-500/10 rounded-xl flex items-center justify-center mb-6 border border-purple-500/30 group-hover:bg-purple-500 group-hover:text-white text-purple-400 transition-all">
+                            <i class="ph-fill ph-chart-line-up text-3xl"></i>
+                        </div>
+                        <h4 class="text-xl font-bold text-white mb-3">Impact Tracking</h4>
+                        <p class="text-gray-400 text-sm leading-relaxed">Visualize your carbon footprint reduction. Track every kilogram diverted from landfills and earn verifiable eco-credits.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="how-it-works" class="py-24 relative z-10">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-16">
+                    <h3 class="text-3xl md:text-4xl font-bold text-white">How It Works</h3>
+                </div>
+
+                <div class="relative">
+                    <div class="hidden md:block absolute top-1/2 left-[10%] right-[10%] h-0.5 bg-gradient-to-r from-dark via-neon/50 to-dark -translate-y-1/2 z-0"></div>
+
+                    <div class="grid md:grid-cols-4 gap-8 relative z-10">
+                        <div class="text-center group">
+                            <div class="w-20 h-20 mx-auto glass-panel rounded-full flex items-center justify-center mb-6 border border-white/20 group-hover:border-neon group-hover:shadow-[0_0_20px_rgba(0,255,136,0.4)] transition-all">
+                                <i class="ph-bold ph-upload-simple text-2xl text-gray-300 group-hover:text-neon"></i>
+                            </div>
+                            <h4 class="font-bold text-white mb-2">1. Upload Waste</h4>
+                            <p class="text-xs text-gray-400">Snap a photo of your item.</p>
+                        </div>
+                        <div class="text-center group">
+                            <div class="w-20 h-20 mx-auto glass-panel rounded-full flex items-center justify-center mb-6 border border-white/20 group-hover:border-blueglow group-hover:shadow-[0_0_20px_rgba(0,210,255,0.4)] transition-all">
+                                <i class="ph-bold ph-cpu text-2xl text-gray-300 group-hover:text-blueglow"></i>
+                            </div>
+                            <h4 class="font-bold text-white mb-2">2. AI Analysis</h4>
+                            <p class="text-xs text-gray-400">Model identifies the material.</p>
+                        </div>
+                        <div class="text-center group">
+                            <div class="w-20 h-20 mx-auto glass-panel rounded-full flex items-center justify-center mb-6 border border-white/20 group-hover:border-purple-400 group-hover:shadow-[0_0_20px_rgba(168,85,247,0.4)] transition-all">
+                                <i class="ph-bold ph-coins text-2xl text-gray-300 group-hover:text-purple-400"></i>
+                            </div>
+                            <h4 class="font-bold text-white mb-2">3. Get Price</h4>
+                            <p class="text-xs text-gray-400">Instantly see estimated value.</p>
+                        </div>
+                        <div class="text-center group">
+                            <div class="w-20 h-20 mx-auto bg-neon/10 rounded-full flex items-center justify-center mb-6 border border-neon group-hover:bg-neon transition-all">
+                                <i class="ph-bold ph-handshake text-2xl text-neon group-hover:text-dark"></i>
+                            </div>
+                            <h4 class="font-bold text-white mb-2">4. Sell / Recycle</h4>
+                            <p class="text-xs text-gray-400">Connect with local buyers.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <footer class="glass-panel border-t border-white/10 pt-8 pb-8 relative z-10 bg-darker/80 mt-12">
+            <div class="max-w-7xl mx-auto px-4 text-center text-gray-500 text-sm">
+                &copy; 2026 EcoCycle Marketplace. Connected to MobileNetV2 backend.
+            </div>
+        </footer>
+
+    </div>
+
+    <script>
+        /* --- Auth Logic --- */
+        function login() {
+            const gate = document.getElementById('authGate');
+            const app = document.getElementById('mainApp');
+            gate.style.opacity = '0';
+            setTimeout(() => { gate.style.display = 'none'; app.classList.remove('hidden'); setTimeout(() => app.style.opacity = '1', 50); }, 500);
+        }
+
+        function logout() {
+            const gate = document.getElementById('authGate');
+            const app = document.getElementById('mainApp');
+            app.style.opacity = '0';
+            setTimeout(() => { app.classList.add('hidden'); gate.style.display = 'flex'; setTimeout(() => gate.style.opacity = '1', 50); }, 500);
+        }
+
+        /* --- Live AI Backend Connection Logic --- */
+        const dropZone = document.getElementById('dropZone');
+        const fileInput = document.getElementById('fileInput');
+        const imagePreview = document.getElementById('imagePreview');
+        const uploadPlaceholder = document.getElementById('uploadPlaceholder');
+        const scanOverlay = document.getElementById('scanOverlay');
+        const scanResults = document.getElementById('scanResults');
+        const scannerStatus = document.getElementById('scannerStatus');
+
+        dropZone.addEventListener('click', () => fileInput.click());
+        fileInput.addEventListener('change', handleFile);
+
+        function handleFile(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            // Show Preview
+            const reader = new FileReader();
+            reader.onload = (event) => {
+                imagePreview.src = event.target.result;
+                imagePreview.classList.remove('hidden');
+                uploadPlaceholder.classList.add('hidden');
+                scanResults.classList.add('hidden');
+                
+                // Trigger backend scan
+                processImageWithBackend(file);
+            };
+            reader.readAsDataURL(file);
+        }
+
+        async function processImageWithBackend(file) {
+            // UI Loading state
+            scanOverlay.classList.remove('hidden');
+            dropZone.classList.add('border-blueglow');
+            scannerStatus.innerText = 'ANALYZING...';
+            scannerStatus.className = 'text-blueglow animate-pulse';
+
+            // Package the image for Flask
+            const formData = new FormData();
+            formData.append('file', file);
+
+            try {
+                // Send request to app.py
+                const response = await fetch('/scan', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const data = await response.json();
+
+                // Stop animations
+                scanOverlay.classList.add('hidden');
+                dropZone.classList.remove('border-blueglow');
+
+                if (data.success) {
+                    scannerStatus.innerText = `MODEL: ${data.category.toUpperCase()}`;
+                    scannerStatus.className = 'text-neon';
+
+                    // Populate UI with real AI data
+                    document.getElementById('resItem').innerText = data.item;
+                    document.getElementById('resConf').innerText = data.confidence + '%';
+                    document.getElementById('resValue').innerText = data.value;
+                    document.getElementById('resAction').innerText = data.action;
+
+                    scanResults.classList.remove('hidden');
+                } else {
+                    scannerStatus.innerText = 'ERROR';
+                    scannerStatus.className = 'text-red-500';
+                    alert("AI Error: " + data.error);
+                }
+            } catch (err) {
+                console.error(err);
+                scanOverlay.classList.add('hidden');
+                scannerStatus.innerText = 'OFFLINE';
+                scannerStatus.className = 'text-red-500';
+                alert('Connection failed. Make sure your Python Flask server is running.');
+            }
+        }
+    </script>
+</body>
+</html>
